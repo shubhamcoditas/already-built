@@ -2,10 +2,14 @@
 
 Finds the features you have already built in your GitHub repositories. Each person signs in with Coditas, brings their own GitHub token and their own AI, and sees only their own repositories. The AI is either their Claude plan or an API key for Claude, OpenAI or Gemini, so there is no shared bill.
 
-## Run it on your computer
+**Using the app?** Open its address and log in with Coditas. You do not need anything below, or any Potato details.
+
+## Run your own copy (developers only)
+The app has one Potato client ID and secret, shared by everyone who uses it. They are set once on each computer or server that runs the app. They are not in this repository, because anyone who can read it could then pose as the app.
+
 1. Install Node 22 or newer. There are no packages to install.
-2. `cp .env.example .env` and fill in the two Potato values.
-3. On potato.coditas.org, open the app's Overview page and add the callback URL `http://localhost:3000/callback`.
+2. `cp .env.example .env` and add the app's Potato client ID and secret. Ask the app's owner for them.
+3. Once per app: on potato.coditas.org, open its Overview page and add the callback URL `http://localhost:3000/callback`.
 4. `npm start`, then open http://localhost:3000
 
 `npm test` runs the real server against stand-ins for Potato, GitHub and the AI services. It needs no accounts or keys.

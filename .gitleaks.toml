@@ -1,0 +1,7 @@
+# Settings for the "secrets" check. All the standard rules stay on.
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Made-up Stripe key in test/standins.js, used to prove that keys are removed from code"
+regexes = ['''^sk_live_(hunter2){3}$''']
