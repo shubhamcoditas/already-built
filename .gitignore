@@ -1,0 +1,15 @@
+# Secrets and people's data. Never commit these.
+.env
+.env.*
+!.env.example
+data/
+*-credentials.json
+*.pem
+*.key
+
+# Local only
+previous-version/
+.claude/
+node_modules/
+.DS_Store
+*.log

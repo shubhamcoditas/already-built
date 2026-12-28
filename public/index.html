@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Already Built</title>
+<link rel="icon" href="https://coditas-brand-assets.web.app/logos/safi-gradient-transparent.png">
+<script>try { document.documentElement.dataset.theme = localStorage.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); } catch { document.documentElement.dataset.theme = 'light'; }</script>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Urbanist:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/app.css"></head>
+<body>
+<header class="bar">
+  <img class="logo on-light" src="https://coditas-brand-assets.web.app/logos/dark.png" alt="Coditas"><img class="logo on-dark" src="https://coditas-brand-assets.web.app/logos/lite.png" alt="Coditas">
+  <span class="product">Already Built</span>
+  <span class="grow"></span>
+  <span class="who" id="who"></span>
+  <button class="ghost" id="theme" aria-label="Switch between light and dark"></button>
+  <button class="ghost" id="logout" hidden>Sign out</button>
+</header>
+
+<main id="signin" class="signin" hidden>
+  <section>
+    <h1>Before you build it, check if you already did.</h1>
+    <p class="lead">Already Built reads your repositories and lists the features worth reusing, with the files to open.</p>
+    <p class="msg bad" id="loginError" role="alert" hidden></p>
+    <a class="btn big" href="/login">Login with Coditas</a>
+    <p class="dim">You bring your own read-only GitHub token and your Claude plan, or a Claude, OpenAI or Gemini key.</p>
+  </section>
+  <figure aria-label="Example of a found feature">
+    <figcaption class="dim">Example</figcaption>
+    <div class="row on"><b>Refresh token rotation</b><span class="effort copy">Copy as is</span><code>payments-api/src/auth/refresh.ts</code></div>
+    <div class="row"><b>Maker-checker approval</b><span class="effort changes">Needs changes</span><code>ledger/src/approvals/flow.ts</code></div>
+    <div class="row"><b>CSV import with row errors</b><span class="effort changes">Needs changes</span><code>back-office/lib/import/csv.py</code></div>
+    <div class="row"><b>Webhook retry queue</b><span class="effort reference">Reference only</span><code>notify/worker/webhooks.go</code></div>
+  </figure>
+</main>
+
+<div id="shell" class="shell" hidden>
+  <nav class="side" id="side" aria-label="Main"></nav>
+  <main class="stage" id="stage">
+    <div id="v-features" class="panes" hidden>
+      <section class="listpane" aria-label="Features">
+        <div class="filters"><div class="find"><input id="search" type="search" placeholder="Filter features" aria-label="Filter features" autocomplete="off" spellcheck="false"><kbd>/</kbd></div>
+          <div class="selects"><select id="category" aria-label="Category"></select><select id="effort" aria-label="Reuse effort"><option value="">Any effort</option><option value="copy">Copy as is</option><option value="changes">Needs changes</option><option value="reference">Reference only</option></select></div></div>
+        <div id="count" class="count" role="status"></div>
+        <div id="list" class="list" role="listbox" tabindex="0" aria-label="Features"></div>
+      </section>
+      <article class="detail" id="detail"></article>
+    </div>
+    <div id="v-rebuilt" class="page" hidden></div>
+    <div id="v-ask" class="ask" hidden>
+      <div class="thread" id="thread" aria-live="polite"></div>
+      <form id="askForm" class="composer"><textarea id="question" rows="1" maxlength="2000" placeholder="Describe what you need" aria-label="Ask about your features"></textarea><button>Ask</button></form>
+    </div>
+    <div id="v-setup" class="page" hidden>
+      <div class="setup">
+        <div class="setup-head"><h1 id="setupTitle"></h1><p class="dim" id="setupNote"></p></div>
+        <ol class="steps">
+          <li data-step="login"><div class="head"><i class="tick"></i><h2>Coditas login</h2><span class="sum"></span></div></li>
+
+          <li data-step="github"><div class="head"><i class="tick"></i><h2>GitHub access</h2><span class="sum"></span></div>
+            <div class="body"><div id="connections"></div>
+              <button type="button" class="second" id="addToken">Add another owner</button>
+              <form id="githubForm">
+                <p>Create a read-only token on GitHub, then paste it here. A token covers one owner: you, or one organisation.</p>
+                <label for="owner">Organisation <span class="dim">leave blank for your own repositories</span></label>
+                <div class="inline"><input id="owner" placeholder="coditas" autocomplete="off" spellcheck="false"><a class="btn second" id="tokenLink" target="_blank" rel="noopener">Create token on GitHub</a></div>
+                <p class="dim">Name, 90-day expiry and read-only access are filled in. Under Repository access choose <b>Only select repositories</b>, then <b>Generate token</b>.</p>
+                <label for="token">Token</label>
+                <div class="inline"><input id="token" class="mono" type="password" placeholder="github_pat_" autocomplete="off" spellcheck="false" required><button>Connect</button></div>
+                <p class="msg bad" id="githubError" role="alert" hidden></p>
+                <p class="dim">Stored encrypted, never shown again. Your organisation may need to approve the token before private repositories appear.</p>
+              </form></div></li>
+
+          <li data-step="repos"><div class="head"><i class="tick"></i><h2>Repositories</h2><span class="sum"></span></div>
+            <div class="body"><div id="repoRows"></div>
+              <button type="button" class="second" id="editRepos">Change selection</button>
+              <div id="picker">
+                <p>Only the repositories you tick are read.</p>
+                <div class="inline"><input id="repoSearch" type="search" placeholder="Filter repositories" aria-label="Filter repositories" autocomplete="off" spellcheck="false"><button type="button" class="second" id="pickAll">Select shown</button></div>
+                <div class="pick" id="pick"></div>
+                <p class="msg bad" id="reposError" role="alert" hidden></p>
+                <div class="inline"><button type="button" id="saveRepos">Allow repositories</button><button type="button" class="ghost" id="cancelRepos">Cancel</button></div>
+              </div></div></li>
+
+          <li data-step="ai"><div class="head"><i class="tick"></i><h2>Your AI</h2><span class="sum"></span></div>
+            <div class="body"><div id="aiRow"></div>
+              <form id="aiForm">
+                <p>The AI reads the code, lists the features and answers your questions. Usage goes to your own plan or key.</p>
+                <h3>Which AI do you want to use?</h3>
+                <div class="agents" id="aiCards" role="radiogroup" aria-label="AI"></div>
+                <div id="planPart"></div>
+                <div id="keyPart"><ol class="guide">
+                  <li><h3>Get a key</h3><div><a class="btn second" id="keySite" target="_blank" rel="noopener"></a></div><p class="dim" id="keyCreate"></p></li>
+                  <li><h3><label for="key">Paste it here</label></h3>
+                    <p class="msg warn" id="aiWarn" hidden></p>
+                    <div class="inline"><input id="key" class="mono" type="password" autocomplete="off" spellcheck="false" required><button id="saveKey"></button></div>
+                    <p class="msg bad" id="aiError" role="alert" hidden></p>
+                    <p class="dim" id="aiNote"></p></li>
+                </ol></div>
+                <button type="button" class="ghost flush" id="skip">Skip for now</button><button type="button" class="ghost flush" id="cancelKey">Cancel</button>
+              </form></div></li>
+        </ol>
+        <button type="button" class="ghost flush" id="erase">Delete my data</button>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div id="toasts" role="status"></div>
+<dialog id="confirm"><form method="dialog"><h2 id="confirmTitle"></h2><p id="confirmText"></p><div class="inline end"><button value="no" class="second" autofocus>Cancel</button><button value="yes" class="danger" id="confirmYes"></button></div></form></dialog>
+<script src="/app.js"></script>
+</body></html>

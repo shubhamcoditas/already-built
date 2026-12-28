@@ -1,0 +1,12 @@
+{
+  "name": "already-built",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Finds features already built in your own repositories",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test test/app.test.js"
+  },
+  "engines": { "node": ">=22" }
+}
