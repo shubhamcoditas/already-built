@@ -1,0 +1,25 @@
+# How Coditas Lab builds and runs this app: https://already-built.coditas.net
+version: 1
+name: already-built
+runtime: node22
+size: small
+
+build:
+  install: npm ci              # there are no packages; this only checks the lockfile
+
+services:
+  web:
+    start: node server.js
+    port: 3000
+    healthcheck: /healthz
+
+env:
+  NODE_ENV: production
+  BASE_URL: ${LAB_URL}
+  DATA_DIR: /srv/app/data      # kept between deploys; the app folder is not
+  TRUST_PROXY: "1"             # requests arrive through the lab's proxy
+
+secrets:                       # names only; set the values in the lab UI
+  - POTATO_CLIENT_ID
+  - POTATO_CLIENT_SECRET
+  - ENCRYPTION_KEY             # openssl rand -base64 48. Keep a copy: changing it means everyone reconnects

@@ -14,7 +14,16 @@ The app has one Potato client ID and secret, shared by everyone who uses it. The
 
 `npm test` runs the real server against stand-ins for Potato, GitHub and the AI services. It needs no accounts or keys.
 
-## Host it
+## Host it on Coditas Lab
+`lab.yml` has everything the lab needs. The address is `https://already-built.coditas.net`.
+
+1. On Potato, add the callback URL `https://already-built.coditas.net/callback`.
+2. On https://lab.coditas.net choose **New app** and pick this repository.
+3. Set `POTATO_CLIENT_ID`, `POTATO_CLIENT_SECRET` and `ENCRYPTION_KEY` (output of `openssl rand -base64 48`). Keep a copy of the key.
+
+Each push to the branch you picked deploys again. Push when nobody is having repositories read: a restart signs everyone out and interrupts reading.
+
+## Host it somewhere else
 You need one server with a disk that is kept between restarts, behind something that provides https.
 
 1. Add `https://<your address>/callback` on Potato.
